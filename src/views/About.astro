@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { ui, routes, type Lang } from '../lib/i18n';
+import { signature } from '../lib/data';
+import portrait from '../assets/artist/elena-vivas.webp';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<Base lang={lang} title={`${t.aboutTitle} · Elena Vivas`} description={t.about[0]} alternate={routes.about}>
+  <section class="wrap page about">
+    <div class="portrait"><Image src={portrait} alt="Elena Vivas" widths={[500, 800, 1122]} sizes="(min-width: 900px) 42vw, 92vw" loading="eager" /></div>
+    <div>
+      <p class="eyebrow">{t.aboutTitle}</p>
+      <h1>Elena Vivas</h1>
+      {t.about.map((p) => <p class="lead">{p}</p>)}
+      {signature && <div class="autograph"><Mark signature={signature} big /></div>}
+      <a class="btn" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={16} strokeWidth={1.5} /></a>
+    </div>
+  </section>
+</Base>

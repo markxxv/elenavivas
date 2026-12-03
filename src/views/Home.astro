@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { ui, routes, categories, workPath, type Lang, type Category } from '../lib/i18n';
+import { getWorks, spaces } from '../lib/data';
+import portrait from '../assets/artist/elena-vivas.webp';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const works = await getWorks();
+const by = (id: string) => works.find((w) => w.id === id)!;
+const hero = ['nopal-en-flor', 'amapolas-rojas', 'tucan'].map(by);
+const featured = works.filter((w) => w.data.featured && !hero.includes(w)).slice(0, 9);
+const covers: [Category, string][] = [['flores', 'nenufares'], ['paisajes', 'lupinos-patagonicos'], ['cactus', 'desierto-bajo-el-sol'], ['fauna', 'selva-escondida'], ['frutos', 'limones']];
+---
+<Base lang={lang} title={`Elena Vivas · ${t.role}`} description={`${t.heroTitle}. ${t.heroText}`} alternate={routes.home}
+  schema={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Elena Vivas', inLanguage: lang, url: new URL(routes.home[lang], Astro.site).href }]}>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="eyebrow">Elena Vivas · {t.role}</p>
+      <h1>{t.heroTitle}</h1>
+      <p class="lead">{t.heroText}</p>
+      <div class="actions">
+        <a class="btn" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={16} strokeWidth={1.5} /></a>
+        <a class="btn ghost" href={routes.about[lang]}>{t.readMore}</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      {hero.map((w, i) => (
+        <a href={workPath(lang, w.id)} class={`h${i}`}>
+          <Image src={w.data.image} alt={w.data.alt[lang]} widths={[300, 500, 800]} sizes="(min-width: 900px) 24vw, 45vw" loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap section">
+    <div class="head"><h2>{t.selected}</h2><a class="link" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={15} strokeWidth={1.5} /></a></div>
+    <div class="masonry gallery">{featured.map((w) => <WorkCard work={w} lang={lang} />)}</div>
+  </section>
+  <section class="wrap section">
+    <div class="cats">
+      {covers.map(([c, id]) => (
+        <a href={`${routes.works[lang]}#${c}`}>
+          <Image src={by(id).data.image} alt="" widths={[200, 400]} sizes="(min-width: 900px) 18vw, 45vw" />
+          <span><strong>{categories[c][lang]}</strong><small>{works.filter((w) => w.data.category === c).length} {t.works}</small></span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap section">
+    <div class="panel split">
+      <Image src={portrait} alt="Elena Vivas" widths={[400, 700, 1000]} sizes="(min-width: 900px) 36vw, 90vw" />
+      <div><p class="eyebrow">{t.aboutTitle}</p><p class="quote">{t.about[0]}</p><a class="btn" href={routes.about[lang]}>{t.readMore}<ArrowRight size={16} strokeWidth={1.5} /></a></div>
+    </div>
+  </section>
+  <section class="wrap section">
+    <div class="head"><h2>{t.spacesTitle}</h2><a class="link" href={routes.spaces[lang]}>{t.nav.spaces}<ArrowRight size={15} strokeWidth={1.5} /></a></div>
+    <a class="wide" href={routes.spaces[lang]}><Image src={spaces[0].image} alt={t.spacesText} widths={[600, 1200, 2000]} sizes="92vw" /></a>
+  </section>
+</Base>

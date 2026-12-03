@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { ArrowLeft, ArrowRight, Maximize2, Mail } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { ui, routes, categories, tags, workPath, type Lang } from '../lib/i18n';
+import { getWorks, large, spaces } from '../lib/data';
+import { contact } from '../lib/site';
+interface Props { lang: Lang; work: CollectionEntry<'works'> }
+const { lang, work } = Astro.props;
+const t = ui[lang]; const d = work.data;
+const works = await getWorks();
+const i = works.findIndex((w) => w.id === work.id);
+const prev = works[(i - 1 + works.length) % works.length];
+const next = works[(i + 1) % works.length];
+const score = (w: typeof work) => w.data.tags.filter((x) => d.tags.includes(x)).length + (w.data.category === d.category ? 2 : 0);
+const related = works.filter((w) => w.id !== work.id).sort((a, b) => score(b) - score(a)).slice(0, 3);
+const rooms = spaces.filter((s) => s.works.includes(work.id));
+const full = await large(d.image);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const description = `${d.alt[lang]}. ${categories[d.category][lang]}${d.year ? `, ${d.year}` : ''}.`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'VisualArtwork', name: d.title[lang], description, image: abs(full.src), url: abs(workPath(lang, work.id)), artform: 'Painting', artMedium: t.watercolor, inLanguage: lang, creator: { '@id': abs('/#artist') }, keywords: d.tags.map((x) => tags[x]?.[lang] ?? x).join(', '), ...(d.year && { dateCreated: String(d.year) }), ...(d.size && { size: d.size }) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.nav.works, item: abs(routes.works[lang]) }, { '@type': 'ListItem', position: 2, name: d.title[lang] }] },
+];
+---
+<Base lang={lang} title={`${d.title[lang]} · Elena Vivas`} description={description} image={d.image} schema={schema}
+  alternate={{ es: workPath('es', work.id), en: workPath('en', work.id) }}>
+  <article class="wrap work">
+    <div class="stage gallery">
+      <a class="zoom" href={full.src} data-pswp-width={full.width} data-pswp-height={full.height} data-title={d.title[lang]} data-meta={categories[d.category][lang]} aria-label={t.zoom}>
+        <Image src={d.image} alt={d.alt[lang]} widths={[600, 900, 1400]} sizes="(min-width: 900px) 55vw, 92vw" loading="eager" fetchpriority="high" />
+        <span class="badge"><Maximize2 size={15} strokeWidth={1.5} /></span>
+      </a>
+    </div>
+    <div class="info">
+      <a class="link" href={routes.works[lang]}><ArrowLeft size={15} strokeWidth={1.5} />{t.back}</a>
+      <h1>{d.title[lang]}</h1>
+      <p class="lead">{d.alt[lang]}.</p>
+      <dl>
+        <div><dt>{t.technique}</dt><dd>{t.watercolor}</dd></div>
+        <div><dt>{t.category}</dt><dd><a href={`${routes.works[lang]}#${d.category}`}>{categories[d.category][lang]}</a></dd></div>
+        {d.year && <div><dt>{t.year}</dt><dd>{d.year}</dd></div>}
+        {d.size && <div><dt>{t.size}</dt><dd>{d.size}</dd></div>}
+      </dl>
+      <ul class="tags" aria-label={t.tags}>{d.tags.map((x) => <li>{tags[x]?.[lang] ?? x}</li>)}</ul>
+      {contact.email && <a class="btn" href={`mailto:${contact.email}?subject=${encodeURIComponent(d.title[lang])}`}><Mail size={16} strokeWidth={1.5} />{t.ask}</a>}
+      <div class="pager">
+        <a href={workPath(lang, prev.id)}><ArrowLeft size={16} strokeWidth={1.5} /><span><small>{t.prev}</small>{prev.data.title[lang]}</span></a>
+        <a href={workPath(lang, next.id)}><span><small>{t.next}</small>{next.data.title[lang]}</span><ArrowRight size={16} strokeWidth={1.5} /></a>
+      </div>
+    </div>
+  </article>
+  {rooms.map((r) => (
+    <section class="wrap section">
+      <div class="head"><h2>{t.inSpace}</h2></div>
+      <div class="room"><Image src={r.image} alt={`${d.title[lang]}: ${t.inSpace}`} widths={[600, 1000, 1600]} sizes="(min-width: 900px) 70vw, 92vw" /></div>
+    </section>
+  ))}
+  <section class="wrap section">
+    <div class="head"><h2>{t.related}</h2></div>
+    <div class="masonry gallery">{related.map((w) => <WorkCard work={w} lang={lang} />)}</div>
+  </section>
+</Base>

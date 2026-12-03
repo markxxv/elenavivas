@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { ui, routes, categories, workPath, type Lang } from '../lib/i18n';
+import { getWorks } from '../lib/data';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const works = await getWorks();
+---
+<Base lang={lang} title={`${t.nav.works} · Elena Vivas`} description={`${works.length} ${t.works}: ${Object.values(categories).map((c) => c[lang]).join(', ')}. ${t.watercolor}.`} alternate={routes.works}
+  schema={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.nav.works, inLanguage: lang, mainEntity: { '@type': 'ItemList', itemListElement: works.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.data.title[lang], url: new URL(workPath(lang, w.id), Astro.site).href })) } }]}>
+  <section class="wrap page">
+    <h1>{t.nav.works}</h1>
+    <div class="filters" role="group" aria-label={t.category}>
+      <button data-filter="all" aria-pressed="true">{t.all}<sup>{works.length}</sup></button>
+      {Object.entries(categories).map(([k, v]) => <button data-filter={k} aria-pressed="false">{v[lang]}<sup>{works.filter((w) => w.data.category === k).length}</sup></button>)}
+    </div>
+    <div class="masonry gallery">{works.map((w, i) => <WorkCard work={w} lang={lang} eager={i < 3} />)}</div>
+  </section>
+</Base>

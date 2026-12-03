@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const { signature, big = false } = Astro.props as { signature?: ImageMetadata; big?: boolean };
+---
+{signature
+  ? <Image src={signature} alt="Elena Vivas" height={big ? 160 : 100} width={Math.round(((big ? 160 : 100) * signature.width) / signature.height)} class:list={['sig', { big }]} loading="eager" />
+  : <span class:list={['wordmark', { big }]}>Elena Vivas</span>}
