@@ -138,3 +138,18 @@ function fromHash() {
 }
 fromHash();
 addEventListener('hashchange', fromHash);
+
+// Gentle depth in the home hero.
+const layers = [...document.querySelectorAll<HTMLElement>('.layer[data-depth]')];
+if (layers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  layers.forEach((l) => l.style.setProperty('--d', l.dataset.depth!));
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      document.documentElement.style.setProperty('--scroll', `${Math.min(scrollY, innerHeight)}px`);
+    });
+  }, { passive: true });
+}

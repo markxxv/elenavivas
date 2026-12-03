@@ -28,7 +28,7 @@ export const ui = {
   es: {
     nav: { works: 'Obras', spaces: 'En espacios', about: 'Sobre mí' },
     role: 'Acuarelas',
-    heroTitle: 'Naturaleza salvaje, en acuarela',
+    tagline: 'Espíritu salvaje de Sudamérica',
     heroText: 'Flores silvestres, montañas, nieblas y el color del trópico sudamericano.',
     seeAll: 'Ver todas las obras', selected: 'Obras seleccionadas', all: 'Todas',
     spacesTitle: 'En espacios', spacesText: 'Visualizaciones de las obras en interiores.',
@@ -46,7 +46,7 @@ export const ui = {
   en: {
     nav: { works: 'Works', spaces: 'In spaces', about: 'About' },
     role: 'Watercolours',
-    heroTitle: 'Untamed nature, in watercolour',
+    tagline: 'Wild spirit of South America',
     heroText: 'Wildflowers, mountains, mist and the colour of the South American tropics.',
     seeAll: 'View all works', selected: 'Selected works', all: 'All',
     spacesTitle: 'In spaces', spacesText: 'Visualisations of the works in interiors.',

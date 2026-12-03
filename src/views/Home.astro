@@ -6,32 +6,32 @@ import WorkCard from '../components/WorkCard.astro';
 import { ui, routes, categories, workPath, type Lang, type Category } from '../lib/i18n';
 import { getWorks, spaces } from '../lib/data';
 import portrait from '../assets/artist/elena-vivas.webp';
+import person from '../assets/img/01-portrait.png';
+import pear from '../assets/img/02-prickly-pear.png';
+import bloom from '../assets/img/03-flowering-cactus.png';
+import wash from '../assets/img/04-watercolor-wash.png';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const works = await getWorks();
 const by = (id: string) => works.find((w) => w.id === id)!;
-const hero = ['nopal-en-flor', 'amapolas-rojas', 'tucan'].map(by);
-const featured = works.filter((w) => w.data.featured && !hero.includes(w)).slice(0, 9);
+const featured = works.filter((w) => w.data.featured).slice(0, 9);
 const covers: [Category, string][] = [['flores', 'nenufares'], ['paisajes', 'lupinos-patagonicos'], ['cactus', 'desierto-bajo-el-sol'], ['fauna', 'selva-escondida'], ['frutos', 'limones']];
 ---
-<Base lang={lang} title={`Elena Vivas · ${t.role}`} description={`${t.heroTitle}. ${t.heroText}`} alternate={routes.home}
+<Base lang={lang} title={`Elena Vivas · ${t.role}`} description={`Elena Vivas. ${t.tagline}. ${t.heroText}`} alternate={routes.home}
   schema={[{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Elena Vivas', inLanguage: lang, url: new URL(routes.home[lang], Astro.site).href }]}>
-  <section class="hero wrap">
-    <div class="hero-text">
-      <p class="eyebrow">Elena Vivas · {t.role}</p>
-      <h1>{t.heroTitle}</h1>
-      <p class="lead">{t.heroText}</p>
-      <div class="actions">
+  <section class="scene">
+    <div class="stage-hero">
+      <div class="layer wash" data-depth="0.04"><Image src={wash} alt="" widths={[800, 1400, 1672]} sizes="(max-width: 800px) 220vw, 100vw" loading="eager" /></div>
+      <div class="layer wash-mid" data-depth="0.06"><Image src={wash} alt="" widths={[800, 1400]} sizes="70vw" loading="eager" /></div>
+      <div class="layer pear" data-depth="0.1"><Image src={pear} alt="" widths={[500, 800, 1051]} sizes="(max-width: 800px) 70vw, 40vw" loading="eager" /></div>
+      <div class="layer bloom" data-depth="0.02"><Image src={bloom} alt="" widths={[400, 700, 1066]} sizes="(max-width: 800px) 55vw, 28vw" loading="eager" /></div>
+      <div class="layer person" data-depth="0"><Image src={person} alt="Elena Vivas" widths={[360, 500, 643]} sizes="(max-width: 800px) 65vw, 32vw" loading="eager" fetchpriority="high" /></div>
+      <div class="mist" aria-hidden="true"></div>
+      <div class="title">
+        <h1><span>Elena</span> <span>Vivas</span></h1>
+        <p>{t.tagline}</p>
         <a class="btn" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={16} strokeWidth={1.5} /></a>
-        <a class="btn ghost" href={routes.about[lang]}>{t.readMore}</a>
       </div>
-    </div>
-    <div class="hero-art">
-      {hero.map((w, i) => (
-        <a href={workPath(lang, w.id)} class={`h${i}`}>
-          <Image src={w.data.image} alt={w.data.alt[lang]} widths={[300, 500, 800]} sizes="(min-width: 900px) 24vw, 45vw" loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
-        </a>
-      ))}
     </div>
   </section>
   <section class="wrap section">
