@@ -22,8 +22,8 @@ h2{font-size:clamp(26px,3vw,38px)}
 .brand{justify-self:start}
 .wordmark{font-size:14px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
 .wordmark.big{font-size:clamp(22px,3vw,32px);font-weight:400}
-.sig{height:38px;width:auto;filter:brightness(.35)}
-.sig.big{height:auto;width:min(420px,100%)}
+.sig{height:auto}
+.sig.big{height:auto;width:min(380px,100%)}
 .nav{display:flex;gap:4px;font-size:14px}
 .nav a{padding:8px 18px;border-radius:999px;color:var(--mute);transition:.35s var(--ease)}
 .nav a:hover{color:var(--ink);background:rgb(255 255 255/.6)}
@@ -162,7 +162,6 @@ h2{font-size:clamp(26px,3vw,38px)}
 @media (max-width:700px){.pswp__button--arrow{display:none!important}.pswp__caption{bottom:calc(92px + env(safe-area-inset-bottom));justify-content:space-between;gap:12px;padding:0 20px}.pswp__thumbs>div{padding:6px;border-radius:18px}.pswp__thumbs button{width:48px;height:62px;border-radius:10px}.pswp__thumbs button[aria-current=true]{width:64px}}
 @media (max-width:1000px){.masonry{columns:2}.cats{grid-template-columns:repeat(3,1fr)}.split,.about,.work{grid-template-columns:1fr}.info{position:static}}
 @media (max-width:700px){.nav{display:none}.menu{display:block}.bar{grid-template-columns:1fr auto auto;padding-left:20px}.tools{grid-column:auto}.masonry.two{columns:1}.cats{grid-template-columns:1fr 1fr}.legal span{max-width:24em}}
-@media (max-width:700px){.sig:not(.big){height:auto;width:min(170px,42vw)}}
 @media (max-width:460px){.masonry{columns:1}.wordmark{font-size:12px;letter-spacing:.16em}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-aspect-ratio:1/1){

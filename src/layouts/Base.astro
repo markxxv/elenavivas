@@ -56,7 +56,7 @@ const person = {
   <body>
     <header class="header">
       <div class="bar">
-        <a class="brand" href={routes.home[lang]} aria-label={artist}><Mark signature={signature} /></a>
+        <a class="brand" href={routes.home[lang]} aria-label={artist}><Mark /></a>
         <nav class="nav" aria-label={t.menu}>
           {nav.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
         </nav>
