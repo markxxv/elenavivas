@@ -8,6 +8,7 @@ const site = process.env.SITE_URL || process.env.URL || 'https://elenavivas.netl
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  devToolbar: { enabled: false }, // it covers the lightbox thumbnails
   i18n: { defaultLocale: 'es', locales: ['es', 'en'], routing: { prefixDefaultLocale: false } },
   integrations: [sitemap()],
 });

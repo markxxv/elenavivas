@@ -16,7 +16,7 @@ const prev = works[(i - 1 + works.length) % works.length];
 const next = works[(i + 1) % works.length];
 const score = (w: typeof work) => w.data.tags.filter((x) => d.tags.includes(x)).length + (w.data.category === d.category ? 2 : 0);
 const related = works.filter((w) => w.id !== work.id).sort((a, b) => score(b) - score(a)).slice(0, 3);
-const rooms = spaces.filter((s) => s.works.includes(work.id));
+const rooms = await Promise.all(spaces.filter((s) => s.works.includes(work.id)).map(async (s) => ({ ...s, full: await large(s.image) })));
 const full = await large(d.image);
 const abs = (p: string) => new URL(p, Astro.site).href;
 const description = `${d.alt[lang]}. ${categories[d.category][lang]}${d.year ? `, ${d.year}` : ''}.`;
@@ -27,8 +27,9 @@ const schema = [
 ---
 <Base lang={lang} title={`${d.title[lang]} · Elena Vivas`} description={description} image={d.image} schema={schema}
   alternate={{ es: workPath('es', work.id), en: workPath('en', work.id) }}>
+  <div class="gallery">
   <article class="wrap work">
-    <div class="stage gallery">
+    <div class="stage">
       <button type="button" class="zoom" data-src={full.src} data-thumb={full.thumb} data-w={full.width} data-h={full.height} data-title={d.title[lang]} data-meta={categories[d.category][lang]} aria-label={t.zoom}>
         <Image src={d.image} alt={d.alt[lang]} widths={[600, 900, 1400]} sizes="(min-width: 900px) 55vw, 92vw" loading="eager" fetchpriority="high" />
         <span class="badge"><Maximize2 size={15} strokeWidth={1.5} /></span>
@@ -55,11 +56,12 @@ const schema = [
   {rooms.map((r) => (
     <section class="wrap section">
       <div class="head"><h2>{t.inSpace}</h2></div>
-      <div class="room"><Image src={r.image} alt={`${d.title[lang]}: ${t.inSpace}`} widths={[600, 1000, 1600]} sizes="(min-width: 900px) 70vw, 92vw" /></div>
+      <button type="button" class="zoom room" data-src={r.full.src} data-thumb={r.full.thumb} data-w={r.full.width} data-h={r.full.height} data-title={d.title[lang]} data-meta={t.inSpace} aria-label={`${t.zoom}: ${t.inSpace}`}><Image src={r.image} alt={`${d.title[lang]}: ${t.inSpace}`} widths={[600, 1000, 1600]} sizes="(min-width: 900px) 70vw, 92vw" /></button>
     </section>
   ))}
+  </div>
   <section class="wrap section">
     <div class="head"><h2>{t.related}</h2></div>
-    <div class="masonry gallery">{related.map((w) => <WorkCard work={w} lang={lang} />)}</div>
+    <div class="masonry">{related.map((w) => <WorkCard work={w} lang={lang} />)}</div>
   </section>
 </Base>

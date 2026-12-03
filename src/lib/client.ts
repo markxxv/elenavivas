@@ -1,6 +1,4 @@
 import PhotoSwipe, { type SlideData } from 'photoswipe';
-import 'photoswipe/style.css';
-import { navigate } from 'astro:transitions/client';
 
 const icon = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Lucide paths
@@ -63,7 +61,7 @@ function open(trigger: HTMLElement) {
             const link = document.createElement('button');
             link.type = 'button';
             link.innerHTML = `${es ? 'Ver ficha' : 'Details'} ${R}`;
-            link.onclick = () => { pswp.destroy(); navigate(href); };
+            link.onclick = () => { location.assign(href); };
             el.append(link);
           }
         });
@@ -115,8 +113,7 @@ function applyFilter(f: string) {
   document.querySelectorAll<HTMLElement>('.card[data-category]').forEach((c) => (c.hidden = f !== 'all' && c.dataset.category !== f));
 }
 
-// Delegated, capture phase: works as soon as the script runs (no waiting for images)
-// and gets ahead of the page router.
+// Delegated: works as soon as the script runs, without waiting for images.
 document.addEventListener('click', (e) => {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const target = e.target as Element;
@@ -140,5 +137,4 @@ function fromHash() {
   if (f && document.querySelector(`[data-filter="${CSS.escape(f)}"]`)) applyFilter(f);
 }
 fromHash();
-document.addEventListener('astro:after-swap', fromHash);
-document.addEventListener('astro:before-swap', () => current?.destroy());
+addEventListener('hashchange', fromHash);

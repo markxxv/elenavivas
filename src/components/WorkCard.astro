@@ -1,20 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { Maximize2, ArrowUpRight } from '@lucide/astro';
+import { ArrowUpRight } from '@lucide/astro';
 import { ui, categories, workPath, type Lang } from '../lib/i18n';
-import { large } from '../lib/data';
 interface Props { work: CollectionEntry<'works'>; lang: Lang; eager?: boolean }
 const { work, lang, eager } = Astro.props;
 const d = work.data;
-const full = await large(d.image);
 const href = workPath(lang, work.id);
 ---
 <figure class="card" data-category={d.category}>
-  <a class="frame zoom" href={href} data-src={full.src} data-thumb={full.thumb} data-w={full.width} data-h={full.height}
-     data-title={d.title[lang]} data-meta={categories[d.category][lang]} data-href={href} aria-label={`${ui[lang].zoom}: ${d.title[lang]}`}>
+  <a class="frame" href={href}>
     <Image src={d.image} alt={d.alt[lang]} widths={[360, 560, 800, 1100]} sizes="(min-width: 1100px) 30vw, (min-width: 640px) 46vw, 92vw" loading={eager ? 'eager' : 'lazy'} />
-    <span class="badge"><Maximize2 size={15} strokeWidth={1.5} /></span>
   </a>
   <figcaption>
     <a href={href}><span><strong>{d.title[lang]}</strong><small>{categories[d.category][lang]}</small></span><ArrowUpRight size={16} strokeWidth={1.5} /></a>

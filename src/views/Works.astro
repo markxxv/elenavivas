@@ -15,6 +15,6 @@ const works = await getWorks();
       <button data-filter="all" aria-pressed="true">{t.all}<sup>{works.length}</sup></button>
       {Object.entries(categories).map(([k, v]) => <button data-filter={k} aria-pressed="false">{v[lang]}<sup>{works.filter((w) => w.data.category === k).length}</sup></button>)}
     </div>
-    <div class="masonry gallery">{works.map((w, i) => <WorkCard work={w} lang={lang} eager={i < 3} />)}</div>
+    <div class="masonry">{works.map((w, i) => <WorkCard work={w} lang={lang} eager={i < 3} />)}</div>
   </section>
 </Base>

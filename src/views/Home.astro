@@ -36,7 +36,7 @@ const covers: [Category, string][] = [['flores', 'nenufares'], ['paisajes', 'lup
   </section>
   <section class="wrap section">
     <div class="head"><h2>{t.selected}</h2><a class="link" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={15} strokeWidth={1.5} /></a></div>
-    <div class="masonry gallery">{featured.map((w) => <WorkCard work={w} lang={lang} />)}</div>
+    <div class="masonry">{featured.map((w) => <WorkCard work={w} lang={lang} />)}</div>
   </section>
   <section class="wrap section">
     <div class="cats">
