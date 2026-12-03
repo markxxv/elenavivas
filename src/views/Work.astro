@@ -29,10 +29,10 @@ const schema = [
   alternate={{ es: workPath('es', work.id), en: workPath('en', work.id) }}>
   <article class="wrap work">
     <div class="stage gallery">
-      <a class="zoom" href={full.src} data-pswp-width={full.width} data-pswp-height={full.height} data-title={d.title[lang]} data-meta={categories[d.category][lang]} aria-label={t.zoom}>
+      <button type="button" class="zoom" data-src={full.src} data-thumb={full.thumb} data-w={full.width} data-h={full.height} data-title={d.title[lang]} data-meta={categories[d.category][lang]} aria-label={t.zoom}>
         <Image src={d.image} alt={d.alt[lang]} widths={[600, 900, 1400]} sizes="(min-width: 900px) 55vw, 92vw" loading="eager" fetchpriority="high" />
         <span class="badge"><Maximize2 size={15} strokeWidth={1.5} /></span>
-      </a>
+      </button>
     </div>
     <div class="info">
       <a class="link" href={routes.works[lang]}><ArrowLeft size={15} strokeWidth={1.5} />{t.back}</a>

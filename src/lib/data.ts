@@ -12,7 +12,8 @@ export async function getWorks() {
 export async function large(src: ImageMetadata) {
   const width = Math.min(src.width, Math.round((2000 * src.width) / Math.max(src.width, src.height)));
   const img = await getImage({ src, width, format: 'webp', quality: 82 });
-  return { src: img.src, width, height: Math.round((width * src.height) / src.width) };
+  const thumb = await getImage({ src, width: 240, format: 'webp', quality: 70 });
+  return { src: img.src, thumb: thumb.src, width, height: Math.round((width * src.height) / src.width) };
 }
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/spaces/*.webp', { eager: true });

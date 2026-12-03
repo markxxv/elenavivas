@@ -16,10 +16,10 @@ const items = await Promise.all(spaces.map(async (s) => ({ ...s, full: await lar
       {items.map((s) => {
         const names = s.list.map((w) => w.data.title[lang]).join(', ');
         return (
-          <figure class="card">
-            <a class="frame zoom" href={s.full.src} data-pswp-width={s.full.width} data-pswp-height={s.full.height} data-title={names} data-meta={t.inSpace} data-href={s.list.length === 1 ? workPath(lang, s.list[0].id) : undefined}>
+          <figure class="card room-card">
+            <button type="button" class="frame zoom" data-src={s.full.src} data-thumb={s.full.thumb} data-w={s.full.width} data-h={s.full.height} data-title={names} data-meta={t.inSpace} data-href={s.list.length === 1 ? workPath(lang, s.list[0].id) : undefined} aria-label={`${t.zoom}: ${names}`}>
               <Image src={s.image} alt={`${t.inSpace}: ${names}`} widths={[500, 800, 1200]} sizes="(min-width: 700px) 46vw, 92vw" />
-            </a>
+            </button>
             <figcaption class="chips">{s.list.map((w) => <a href={workPath(lang, w.id)}>{w.data.title[lang]}</a>)}</figcaption>
           </figure>
         );

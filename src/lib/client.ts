@@ -1,5 +1,6 @@
-import PhotoSwipeLightbox from 'photoswipe/lightbox';
+import PhotoSwipe, { type SlideData } from 'photoswipe';
 import 'photoswipe/style.css';
+import { navigate } from 'astro:transitions/client';
 
 const icon = (d: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // Lucide paths
@@ -8,16 +9,25 @@ const L = icon('<path d="m15 18-6-6 6-6"/>');
 const R = icon('<path d="m9 18 6-6-6-6"/>');
 const Z = icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>');
 
-let boxes: PhotoSwipeLightbox[] = [];
+let current: PhotoSwipe | undefined;
 
-function lightbox(gallery: HTMLElement) {
+function open(trigger: HTMLElement) {
   const es = document.documentElement.lang === 'es';
-  const box = new PhotoSwipeLightbox({
-    gallery,
-    children: '.card:not([hidden]) a.zoom, :scope > a.zoom',
-    pswpModule: () => import('photoswipe'),
+  const gallery = trigger.closest('.gallery') ?? document.body;
+  const items = [...gallery.querySelectorAll<HTMLElement>('.zoom[data-src]')].filter((el) => !el.closest('[hidden]'));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const many = items.length > 1;
+  const data: SlideData[] = items.map((el) => ({
+    src: el.dataset.src, width: Number(el.dataset.w), height: Number(el.dataset.h),
+    msrc: el.querySelector('img')?.currentSrc || el.dataset.thumb,
+    alt: el.querySelector('img')?.alt, element: el,
+  }));
+
+  const pswp = new PhotoSwipe({
+    dataSource: data,
+    index: items.indexOf(trigger),
     bgOpacity: 1,
-    showHideAnimationType: 'zoom',
+    showHideAnimationType: calm ? 'fade' : 'zoom',
     showAnimationDuration: 480,
     hideAnimationDuration: 380,
     easing: 'cubic-bezier(.22,1,.36,1)',
@@ -27,15 +37,19 @@ function lightbox(gallery: HTMLElement) {
     arrowPrevTitle: es ? 'Anterior' : 'Previous',
     arrowNextTitle: es ? 'Siguiente' : 'Next',
     zoomTitle: 'Zoom',
-    paddingFn: (v) => (v.x < 700 ? { top: 72, bottom: 104, left: 12, right: 12 } : { top: 80, bottom: 112, left: 96, right: 96 }),
+    paddingFn: (v) => {
+      const small = v.x < 700;
+      return { top: small ? 76 : 88, bottom: (many ? (small ? 84 : 104) : 12) + 76, left: small ? 12 : 96, right: small ? 12 : 96 };
+    },
   });
-  box.on('uiRegister', () => {
-    box.pswp!.ui!.registerElement({
+  pswp.addFilter('thumbEl', (el, d) => (d.element as HTMLElement | undefined)?.querySelector('img') ?? el!);
+
+  pswp.on('uiRegister', () => {
+    pswp.ui!.registerElement({
       name: 'caption', order: 9, isButton: false, appendTo: 'root',
-      onInit: (el, pswp) => {
+      onInit: (el) => {
         pswp.on('change', () => {
           const a = pswp.currSlide?.data.element as HTMLElement | undefined;
-          el.replaceChildren();
           if (!a) return;
           const text = document.createElement('span');
           const title = document.createElement('strong');
@@ -43,45 +57,88 @@ function lightbox(gallery: HTMLElement) {
           title.textContent = a.dataset.title ?? '';
           meta.textContent = a.dataset.meta ?? '';
           text.append(title, meta);
-          el.append(text);
-          if (a.dataset.href) {
-            const link = document.createElement('a');
-            link.href = a.dataset.href;
+          el.replaceChildren(text);
+          const href = a.dataset.href;
+          if (href) {
+            const link = document.createElement('button');
+            link.type = 'button';
             link.innerHTML = `${es ? 'Ver ficha' : 'Details'} ${R}`;
-            link.addEventListener('click', () => pswp.destroy());
+            link.onclick = () => { pswp.destroy(); navigate(href); };
             el.append(link);
           }
         });
       },
     });
+    if (!many) return;
+    pswp.ui!.registerElement({
+      name: 'thumbs', order: 10, isButton: false, appendTo: 'root',
+      onInit: (el) => {
+        const track = document.createElement('div');
+        const buttons = items.map((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-label', item.dataset.title ?? String(i + 1));
+          const img = new Image();
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.alt = '';
+          img.src = item.dataset.thumb!;
+          b.append(img);
+          b.onclick = () => pswp.goTo(i);
+          return b;
+        });
+        track.append(...buttons);
+        el.append(track);
+        el.addEventListener('wheel', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          track.scrollLeft += e.deltaX + e.deltaY;
+        }, { passive: false });
+        let first = true;
+        const sync = () => {
+          buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === pswp.currIndex)));
+          const b = buttons[pswp.currIndex];
+          track.scrollTo({ left: b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2, behavior: first || calm ? 'auto' : 'smooth' });
+          first = false;
+        };
+        pswp.on('change', () => requestAnimationFrame(sync));
+      },
+    });
   });
-  box.init();
-  return box;
+  pswp.on('destroy', () => { if (current === pswp) current = undefined; });
+  current = pswp;
+  pswp.init();
 }
 
-function filters() {
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-  if (!buttons.length) return;
-  const cards = [...document.querySelectorAll<HTMLElement>('.card[data-category]')];
-  const apply = (f: string) => {
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
-    cards.forEach((c) => (c.hidden = f !== 'all' && c.dataset.category !== f));
-  };
-  const fromHash = location.hash.slice(1);
-  if (buttons.some((b) => b.dataset.filter === fromHash)) apply(fromHash);
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const f = b.dataset.filter!;
+function applyFilter(f: string) {
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  document.querySelectorAll<HTMLElement>('.card[data-category]').forEach((c) => (c.hidden = f !== 'all' && c.dataset.category !== f));
+}
+
+// Delegated, capture phase: works as soon as the script runs (no waiting for images)
+// and gets ahead of the page router.
+document.addEventListener('click', (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const target = e.target as Element;
+  const zoom = target.closest<HTMLElement>('.zoom[data-src]');
+  if (zoom) {
+    e.preventDefault();
+    if (!current) open(zoom);
+    return;
+  }
+  const button = target.closest<HTMLElement>('[data-filter]');
+  if (button) {
+    const f = button.dataset.filter!;
     history.replaceState(history.state, '', f === 'all' ? location.pathname : `#${f}`);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(() => apply(f));
-    else apply(f);
-  }));
-}
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => applyFilter(f));
+    else applyFilter(f);
+  }
+}, true);
 
-document.addEventListener('astro:page-load', () => {
-  boxes = [...document.querySelectorAll<HTMLElement>('.gallery')].map(lightbox);
-  filters();
-});
-document.addEventListener('astro:before-swap', () => {
-  boxes.forEach((b) => { b.pswp?.destroy(); b.destroy(); });
-});
+function fromHash() {
+  const f = location.hash.slice(1);
+  if (f && document.querySelector(`[data-filter="${CSS.escape(f)}"]`)) applyFilter(f);
+}
+fromHash();
+document.addEventListener('astro:after-swap', fromHash);
+document.addEventListener('astro:before-swap', () => current?.destroy());
