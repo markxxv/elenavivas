@@ -153,3 +153,9 @@ if (layers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     });
   }, { passive: true });
 }
+
+// Close the full-screen menu when leaving the page or switching to the desktop layout.
+const sheet = document.getElementById('menu');
+const closeMenu = () => sheet?.matches(':popover-open') && sheet.hidePopover();
+addEventListener('pagehide', closeMenu);
+matchMedia('(min-width: 701px)').addEventListener('change', closeMenu);

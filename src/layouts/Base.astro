@@ -6,7 +6,7 @@ import 'photoswipe/style.css';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { Menu, Mail, AtSign, ArrowUp } from '@lucide/astro';
+import { Menu, X, Mail, AtSign, ArrowUp, ArrowUpRight } from '@lucide/astro';
 import { ui, routes, type Lang } from '../lib/i18n';
 import { contact, artist } from '../lib/site';
 import { signature } from '../lib/data';
@@ -65,13 +65,31 @@ const person = {
             <a href={alternate.es} aria-current={lang === 'es' ? 'true' : undefined} hreflang="es">ES</a>
             <a href={alternate.en} aria-current={lang === 'en' ? 'true' : undefined} hreflang={other === 'en' ? 'en' : 'en'}>EN</a>
           </div>
-          <details class="menu">
-            <summary aria-label={t.menu}><Menu size={18} strokeWidth={1.5} /></summary>
-            <div>{nav.map((n) => <a href={n.href}>{n.label}</a>)}</div>
-          </details>
+          <button type="button" class="burger" popovertarget="menu" aria-label={t.menu}><Menu size={18} strokeWidth={1.5} /></button>
         </div>
       </div>
     </header>
+    <div id="menu" class="sheet" popover aria-label={t.menu}>
+      <div class="sheet-top">
+        <a class="wordmark" href={routes.home[lang]}>{artist}</a>
+        <button type="button" class="burger" popovertarget="menu" popovertargetaction="hide" aria-label={t.close} autofocus><X size={18} strokeWidth={1.5} /></button>
+      </div>
+      <nav>
+        {nav.map((n, i) => (
+          <a href={n.href} style={`--i:${i}`} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}<ArrowUpRight size={22} strokeWidth={1.25} /></a>
+        ))}
+      </nav>
+      <div class="sheet-bottom">
+        {signature && <Mark signature={signature} big />}
+        <div class="sheet-actions">
+          <div class="lang">
+            <a href={alternate.es} aria-current={lang === 'es' ? 'true' : undefined} hreflang="es">ES</a>
+            <a href={alternate.en} aria-current={lang === 'en' ? 'true' : undefined} hreflang="en">EN</a>
+          </div>
+          {contact.instagram && <a class="btn ghost" href={contact.instagram} target="_blank" rel="me noopener"><AtSign size={16} strokeWidth={1.5} />Instagram</a>}
+        </div>
+      </div>
+    </div>
     <main><slot /></main>
     <footer class="footer">
       <a href={routes.home[lang]} aria-label={artist}><Mark signature={signature} big /></a>
