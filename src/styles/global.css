@@ -195,3 +195,5 @@ h2{font-size:clamp(26px,3vw,38px)}
 .pear{left:-1.5cqw}
 @media (prefers-reduced-motion:reduce){.layer img{animation:none!important}}
 h1{font-weight:400}
+@media (min-aspect-ratio:1001/1000){.stage-hero .person{height:min(calc(100cqh - 96px),56cqw)}}
+.person img{-webkit-mask-image:linear-gradient(transparent,#000 3.5%);mask-image:linear-gradient(transparent,#000 3.5%)}

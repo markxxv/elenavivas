@@ -6,10 +6,10 @@ import WorkCard from '../components/WorkCard.astro';
 import { ui, routes, categories, workPath, type Lang, type Category } from '../lib/i18n';
 import { getWorks, spaces } from '../lib/data';
 import portrait from '../assets/artist/elena-vivas.webp';
-import person from '../assets/img/01-portrait.png';
-import pear from '../assets/img/02-prickly-pear.png';
-import bloom from '../assets/img/03-flowering-cactus.png';
-import wash from '../assets/img/04-watercolor-wash.png';
+import person from '../assets/img/01-portrait.webp';
+import pear from '../assets/img/02-prickly-pear.webp';
+import bloom from '../assets/img/03-flowering-cactus.webp';
+import wash from '../assets/img/04-watercolor-wash.webp';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const works = await getWorks();
@@ -24,7 +24,7 @@ const covers: [Category, string][] = [['flores', 'nenufares'], ['paisajes', 'lup
       <div class="layer wash" data-depth="0.04"><Image src={wash} alt="" widths={[800, 1400, 1672]} sizes="(max-width: 800px) 220vw, 100vw" loading="eager" /></div>
       <div class="layer wash-mid" data-depth="0.06"><Image src={wash} alt="" widths={[800, 1400]} sizes="70vw" loading="eager" /></div>
       <div class="layer pear" data-depth="0.1"><Image src={pear} alt="" widths={[500, 800, 1051]} sizes="(max-width: 800px) 70vw, 40vw" loading="eager" /></div>
-      <div class="layer bloom" data-depth="0.02"><Image src={bloom} alt="" widths={[400, 700, 1066]} sizes="(max-width: 800px) 55vw, 28vw" loading="eager" /></div>
+      <div class="layer bloom" data-depth="0.02"><Image src={bloom} alt="" widths={[400, 600, 738]} sizes="(max-width: 800px) 55vw, 28vw" loading="eager" /></div>
       <div class="layer person" data-depth="0"><Image src={person} alt="Elena Vivas" widths={[360, 500, 643]} sizes="(max-width: 800px) 65vw, 32vw" loading="eager" fetchpriority="high" /></div>
       <div class="mist" aria-hidden="true"></div>
       <div class="title">
