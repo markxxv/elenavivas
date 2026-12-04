@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight } from '@lucide/astro';
+import { ArrowRight, AtSign } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Mark from '../components/Mark.astro';
 import { ui, routes, type Lang } from '../lib/i18n';
 import { signature } from '../lib/data';
+import { contact } from '../lib/site';
 import portrait from '../assets/artist/elena-vivas.webp';
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
@@ -17,7 +18,10 @@ const t = ui[lang];
       <h1>Elena Vivas</h1>
       {t.about.map((p) => <p class="lead">{p}</p>)}
       {signature && <div class="autograph"><Mark signature={signature} big /></div>}
-      <a class="btn" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={16} strokeWidth={1.5} /></a>
+      <div class="actions">
+        <a class="btn" href={routes.works[lang]}>{t.seeAll}<ArrowRight size={16} strokeWidth={1.5} /></a>
+        {contact.instagram && <a class="btn ghost" href={contact.instagram} target="_blank" rel="me noopener"><AtSign size={16} strokeWidth={1.5} />Instagram</a>}
+      </div>
     </div>
   </section>
 </Base>

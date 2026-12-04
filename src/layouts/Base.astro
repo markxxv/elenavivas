@@ -79,7 +79,7 @@ const person = {
       {(contact.email || contact.instagram) && (
         <div class="actions">
           {contact.email && <a class="btn" href={`mailto:${contact.email}`}><Mail size={16} strokeWidth={1.5} />{t.contact}</a>}
-          {contact.instagram && <a class="btn ghost" href={contact.instagram} rel="me noopener"><AtSign size={16} strokeWidth={1.5} />Instagram</a>}
+          {contact.instagram && <a class="btn ghost" href={contact.instagram} target="_blank" rel="me noopener"><AtSign size={16} strokeWidth={1.5} />Instagram</a>}
         </div>
       )}
       <div class="legal">
