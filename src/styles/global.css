@@ -10,7 +10,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 ::selection{background:var(--ink);color:#fff}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
 h1,h2{font-weight:400;letter-spacing:-.02em;line-height:1.14;text-wrap:balance}
-h1{font-size:clamp(38px,5.4vw,70px);font-weight:300}
+h1{font-size:clamp(38px,5.4vw,70px);font-weight:400}
 h2{font-size:clamp(26px,3vw,38px)}
 .wrap{width:min(1360px,100% - clamp(32px,7vw,112px));margin-inline:auto}
 .section{margin-top:clamp(80px,11vw,160px)}
@@ -60,7 +60,7 @@ h2{font-size:clamp(26px,3vw,38px)}
 .mist{position:absolute;inset:auto 0 0;height:9cqh;background:linear-gradient(transparent,#fff)}
 .title{position:absolute;left:35cqw;top:max(112px,16cqh);width:32cqw;animation:appear 1.2s var(--ease) .25s both}
 .title h1{font-size:min(10.4cqw,19cqh);line-height:.98;letter-spacing:-.035em;text-transform:uppercase}
-.title h1 span{display:block;font-weight:300}
+.title h1 span{display:block;font-weight:400}
 .title p{margin:3cqh 0 4cqh;font-size:clamp(12px,1.12cqw,18px);letter-spacing:.24em;text-transform:uppercase;color:#52525b;line-height:1.8;text-wrap:balance}
 @keyframes appear{from{opacity:0;transform:translateY(36px)}}
 .masonry{columns:3;column-gap:var(--gap)}
@@ -194,3 +194,4 @@ h2{font-size:clamp(26px,3vw,38px)}
 .wash{left:-2cqw;right:-2cqw}
 .pear{left:-1.5cqw}
 @media (prefers-reduced-motion:reduce){.layer img{animation:none!important}}
+h1{font-weight:400}
